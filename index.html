@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Осенний мост</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Осенний мост">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face {
+  font-family: 'Retrogression';
+  src: url('./Retrogression.ttf') format('truetype');
+  font-display: swap;
+}
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: #000; overflow: hidden;
+}
+body {
+  color: #f4f1e8;
+  font-family: 'Retrogression', Georgia, serif;
+}
+#game {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  border: 0; background: #000; display: none;
+}
+#gate {
+  position: fixed; inset: 0; z-index: 10;
+  display: none; flex-direction: column; justify-content: center; align-items: center;
+  background: #000;
+  box-sizing: border-box;
+  padding: max(28px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  transition: opacity .3s ease;
+}
+#gate.hide { opacity: 0; }
+.gate-inner { width: min(680px, 100%); max-width: 100%; text-align: center; }
+h1 {
+  font-weight: normal;
+  font-size: clamp(34px, 8vw, 62px);
+  line-height: 1.15;
+  margin: 0 0 clamp(20px, 4vw, 40px);
+  letter-spacing: .5px;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.steps {
+  text-align: left;
+  font-size: clamp(20px, 4.4vw, 34px);
+  line-height: 1.5;
+  margin: 0 auto clamp(26px, 5vw, 44px);
+  max-width: 620px;
+  overflow-wrap: break-word;
+}
+.steps p { margin: 0 0 .6em; }
+.steps b { font-weight: normal; display: inline-block; min-width: 1.2em; }
+.rule {
+  height: 1px; background: rgba(244,241,232,.35);
+  margin: 0 0 clamp(24px, 4vw, 38px);
+}
+#added {
+  font-family: 'Retrogression', Georgia, serif;
+  font-size: clamp(26px, 5vw, 44px);
+  color: #f4f1e8; background: #000;
+  border: 2px solid #f4f1e8; border-radius: 0;
+  padding: .35em 1.4em .45em;
+  cursor: pointer; touch-action: manipulation;
+}
+#added:active { background: #f4f1e8; color: #000; }
+#fs {
+  display: none; position: fixed; z-index: 20;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  width: 42px; height: 42px;
+  background: rgba(0,0,0,.45); color: #f4f1e8;
+  border: 1px solid rgba(244,241,232,.45);
+  font: 20px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<iframe id="game" allow="autoplay; fullscreen; gamepad" title="Осенний мост"></iframe>
+
+<div id="gate">
+  <div class="gate-inner">
+    <h1>Добавь на экран «Домой»</h1>
+    <div class="steps">
+      <p><b>1.</b> Нажми «Поделиться» внизу Safari.</p>
+      <p><b>2.</b> Выбери «На экран „Домой“».</p>
+      <p><b>3.</b> Открой иконку — там игра на весь экран.</p>
+    </div>
+    <div class="rule"></div>
+    <button id="added">добавила!</button>
+  </div>
+</div>
+
+<button id="fs" aria-label="На весь экран">⛶</button>
+
+<script>
+(() => {
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = window.navigator.standalone === true ||
+                     window.matchMedia('(display-mode: standalone)').matches;
+  const gate = document.getElementById('gate');
+  const frame = document.getElementById('game');
+  const fs = document.getElementById('fs');
+
+  function start() {
+    gate.classList.add('hide');
+    setTimeout(() => { gate.style.display = 'none'; }, 320);
+    if (!frame.src) frame.src = 'game/index.html';
+    frame.style.display = 'block';
+    if (!isIOS) fs.style.display = 'block';
+  }
+
+  const forceGate = new URLSearchParams(location.search).has('gate');
+  if ((isIOS && !standalone) || forceGate) {
+    gate.style.display = 'flex';
+  } else {
+    start();
+  }
+
+  document.getElementById('added').addEventListener('click', start);
+
+  fs.addEventListener('click', async () => {
+    const el = document.documentElement;
+    try {
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
