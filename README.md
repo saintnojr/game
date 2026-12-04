@@ -29,14 +29,16 @@ web/
 
 После экспорта в `web/game/` появятся `index.html`, `index.js`, `index.wasm`, `index.pck` и служебные файлы. Обёртка грузит именно `game/index.html`.
 
-## GitHub Pages
+## GitHub Pages (Actions)
 
 В `web/` уже лежит `.gdignore`, чтобы Godot не импортировал сам сайт и не создавал `.import` рядом с экспортом. Не удаляй его.
 
-1. Залей содержимое `web/` в репозиторий (можно в корень или в `docs/`).
-2. Settings → Pages → Deploy from a branch → `main` / root (или `docs`).
-3. Ссылка будет вида `https://<user>.github.io/<repo>/`.
-4. `.nojekyll` уже лежит — чтобы GitHub не трогал файлы Godot.
+Деплой идёт через **GitHub Actions**: `.github/workflows/pages.yml`. Он собирает сайт из корня и публикует в Pages — так обходятся Jekyll и пропажа `.js`/worklet-файлов.
+
+1. Settings → Pages → Source: **GitHub Actions** (не «Deploy from a branch»).
+2. Любой push в `main` запускает сборку.
+3. Ссылка: `https://<user>.github.io/<repo>/`.
+4. `.nojekyll` тоже оставлен — на всякий случай.
 
 ## iPhone
 
